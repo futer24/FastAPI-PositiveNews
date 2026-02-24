@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FastAPI PositiveNews | Las buenas noticias del día</title>
+    <!-- Letras de estilo periodico y moderno -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@300;400;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+    <div class="grain-overlay"></div>
+
+    <header class="newspaper-header">
+        <div class="weather-date">
+            <span>{{ date_string }}</span> | Edición Especial Sol y Esperanza
+        </div>
+        <div class="logo-container">
+            <img src="/static/img/logo.png" alt="Positive News Logo" class="logo">
+        </div>
+        <div class="header-divider">
+            <hr class="thick-line">
+            <hr class="thin-line">
+        </div>
+        <div class="headline-ticker">
+            <div class="ticker-content" id="ticker-content">
+                {{ ticker_text | safe }}
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        {% if error_msg %}
+        <div class="status-message">
+            <p>{{ error_msg }}</p>
+        </div>
+        {% elif not news %}
+        <div class="status-message">
+            <p>Lo sentimos, hoy no hemos encontrado grandes noticias que superen nuestros rigurosos filtros de
+                positividad. Vuelva más tarde.</p>
+        </div>
+        {% else %}
+        <div class="news-grid">
+            {% for item in news %}
+            <article class="article-card" style="transition-delay: {{ loop.index0 * 180 }}ms;">
+                <div class="article-source">{{ item.source }}</div>
+                <h2 class="article-title">{{ item.title }}</h2>
+                <p class="article-summary">{{ item.summary[:180] ~ '...' if item.summary else 'Haga clic para descubrir
+                    los detalles completos de esta buena nueva.' }}</p>
+                <a href="{{ item.link }}" target="_blank" rel="noopener noreferrer" class="read-more">
+                    Leer Artículo Completo
+                    <svg class="read-more-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="M5 12h14M12 5l7 7-7 7" />
+                    </svg>
+                </a>
+            </article>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </main>
+
+    <footer class="newspaper-footer">
+        <hr class="thick-line">
+        <p>&copy; 2026 FastAPI PositiveNews. Desarrollado para traer luz al mundo. <br> Las noticias son traídas
+            directamente
+            de las mejores fuentes y filtradas para su bienestar.</p>
+    </footer>
+
+    <!-- Anima la carga de las noticias -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const grid = document.querySelector('.news-grid');
+            if (grid) {
+                setTimeout(() => {
+                    grid.classList.add('loaded');
+                }, 100);
+            }
+        });
+    </script>
+</body>
+
+</html>
